@@ -175,6 +175,7 @@ p{text-wrap:pretty}
 .sign span{display:block;font-weight:400}
 .about-links{display:flex;flex-wrap:wrap;gap:0.2rem var(--s2);margin:var(--s1) 0 0}
 .about-links .go{padding-top:8px}
+.nav .brand{min-height:2.75rem}
 
 
 
@@ -281,7 +282,7 @@ p{text-wrap:pretty}
 @media (hover:hover) and (pointer:fine){
   html,a,button,label,video,.player{cursor:url(/practicing-tomorrows-humanity/assets/series/pointer-32.png) 6 3,auto!important;cursor:-webkit-image-set(url(/practicing-tomorrows-humanity/assets/series/pointer-32.png) 1x,url(/practicing-tomorrows-humanity/assets/series/pointer-64.png) 2x) 6 3,auto!important;cursor:image-set(url(/practicing-tomorrows-humanity/assets/series/pointer-32.png) 1x,url(/practicing-tomorrows-humanity/assets/series/pointer-64.png) 2x) 6 3,auto!important}
 }
-.tail{position:fixed;left:0;top:0;z-index:60;pointer-events:none;display:none;max-width:none;opacity:0.17}
+.tail{position:fixed;left:0;top:0;z-index:60;pointer-events:none;display:none;max-width:none;opacity:0.22}
 
 /* footer */
 .foot{background:var(--ink);color:var(--paper);padding:var(--s2) 0}
@@ -340,7 +341,7 @@ p{text-wrap:pretty}
   .pills{display:grid;grid-template-columns:max-content max-content;column-gap:var(--s2)}
   .cinema .player{margin:0 calc(-1 * var(--pad))}
   .play{width:64px;top:24%}
-  .about-links .go{border-bottom:0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:0.3em}
+  .about-links .go{border-bottom:0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:0.3em;padding-block:11px}
 }
 @media (max-width:700px){
   .run{--d:min(24vw,104px);--gap:var(--s0);gap:var(--s2)}

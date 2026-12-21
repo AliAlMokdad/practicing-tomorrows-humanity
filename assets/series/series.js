@@ -192,13 +192,14 @@
     });
   }
 
-  /* the pointer leaves a soft ribbon in burgundy, the CHL purple, tangerine and cream: dark
+  /* the pointer leaves a fine ribbon in burgundy, the CHL purple, tangerine and cream: dark
      at the head over paper, light at the head over the night sections. Drawn solid and faded
-     as one layer by the canvas opacity, so crossings never darken. */
+     as one layer by the canvas opacity, so crossings never darken. It is thin where it meets
+     the pointer, fullest just behind it, and gone in a quarter of a second. */
   var tailStop = null;
   (function () {
     if (!fine.matches) return;
-    var cv = null, cx = null, pts = [], raf = 0, box = null, idle = 0, LIFE = 340, STEPS = 48, u = 1;
+    var cv = null, cx = null, pts = [], raf = 0, box = null, idle = 0, LIFE = 240, STEPS = 48, u = 1;
     var DARK = '.eps, .cinema, .foot, .nav.dark';
     // tip (0) to head (1). Paper: cream, tangerine, CHL purple, burgundy. Night: dusk, CHL lilac, tangerine, cream.
     function rampOf(stops) {
@@ -239,7 +240,7 @@
           if (k <= 0) { has = false; continue; }
           if (k > 1) k = 1;
           if (has) {
-            var r = (0.8 + 7.6 * Math.pow(k, 1.3)) * u;
+            var r = (0.35 + 3.1 * Math.pow(k, 1.5)) * Math.min(1, 0.2 + (1 - k) * 8) * Math.min(1.3, u);
             cx.strokeStyle = ramps[(f > 0.5 ? b : a).d ? 1 : 0][Math.round(k * STEPS)];
             cx.lineWidth = r * 2;
             cx.beginPath(); cx.moveTo(px, py); cx.lineTo(x, y); cx.stroke();
