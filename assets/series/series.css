@@ -64,7 +64,7 @@ p{text-wrap:pretty}
 
 /* the window: footage in a circle, held by CHL's three colours */
 .window-wrap{position:relative;aspect-ratio:1;isolation:isolate}
-.window{position:absolute;inset:0;z-index:1;border-radius:50%;overflow:hidden;background:#1a1614 url(/practicing-tomorrows-humanity/assets/series/broll-poster.jpg?v=6) center/cover}
+.window{position:absolute;inset:0;z-index:1;border-radius:50%;overflow:hidden;background:#1a1614 url(/practicing-tomorrows-humanity/assets/series/broll-poster.jpg?v=7) center/cover}
 .window video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:transparent}
 .window video.fill{opacity:0}
 .shape{position:absolute;z-index:0;pointer-events:none;mix-blend-mode:multiply}
