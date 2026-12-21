@@ -192,38 +192,61 @@
     });
   }
 
-  /* the pointer leaves a faint tail in the show's own colours */
+  /* the pointer leaves a soft ribbon in burgundy, the CHL purple, tangerine and cream: dark
+     at the head over paper, light at the head over the night sections. Drawn solid and faded
+     as one layer by the canvas opacity, so crossings never darken. */
   var tailStop = null;
   (function () {
     if (!fine.matches) return;
-    var cv = null, cx = null, pts = [], raf = 0, box = null, idle = 0, LIFE = 300, STEPS = 24, u = 1;
-    var cols = [[44, 91, 170], [184, 58, 42], [232, 184, 44]], ramp = [];
-    for (var q = 0; q <= STEPS; q++) {
-      var kq = q / STEPS, mq = kq < 0.5 ? kq * 2 : (kq - 0.5) * 2, c0 = cols[kq < 0.5 ? 0 : 1], c1 = cols[kq < 0.5 ? 1 : 2];
-      ramp.push('rgba(' + Math.round(c0[0] + (c1[0] - c0[0]) * mq) + ',' + Math.round(c0[1] + (c1[1] - c0[1]) * mq) + ',' + Math.round(c0[2] + (c1[2] - c0[2]) * mq) + ',' + (0.045 * kq).toFixed(3) + ')');
+    var cv = null, cx = null, pts = [], raf = 0, box = null, idle = 0, LIFE = 340, STEPS = 48, u = 1;
+    var DARK = '.eps, .cinema, .foot, .nav.dark';
+    // tip (0) to head (1). Paper: cream, tangerine, CHL purple, burgundy. Night: dusk, CHL lilac, tangerine, cream.
+    function rampOf(stops) {
+      var out = [];
+      for (var q = 0; q <= STEPS; q++) {
+        var kq = q / STEPS, z = 1;
+        while (z < stops.length - 1 && kq > stops[z][0]) z++;
+        var s0 = stops[z - 1], s1 = stops[z], m = (kq - s0[0]) / (s1[0] - s0[0] || 1);
+        m = m * m * (3 - 2 * m);
+        out.push('rgb(' + Math.round(s0[1][0] + (s1[1][0] - s0[1][0]) * m) + ',' + Math.round(s0[1][1] + (s1[1][1] - s0[1][1]) * m) + ',' + Math.round(s0[1][2] + (s1[1][2] - s0[1][2]) * m) + ')');
+      }
+      return out;
     }
+    var ramps = [
+      rampOf([[0, [246, 232, 196]], [0.14, [246, 232, 196]], [0.36, [252, 84, 56]], [0.62, [64, 56, 148]], [0.86, [115, 3, 69]], [1, [115, 3, 69]]]),
+      rampOf([[0, [40, 32, 84]], [0.14, [40, 32, 84]], [0.36, [107, 108, 194]], [0.62, [252, 84, 56]], [0.86, [246, 236, 210]], [1, [246, 236, 210]]])
+    ];
     function free() { idle = 0; if (cv && !raf) { cv.width = 0; cv.height = 0; } }
     function draw(now) {
       raf = 0;
       if (box) { cx.clearRect(box[0], box[1], box[2] - box[0], box[3] - box[1]); box = null; }
       while (pts.length && now - pts[0].t > LIFE) pts.shift();
-      if (!pts.length) { cv.style.display = 'none'; if (!idle) idle = setTimeout(free, 6000); return; }
-      var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, len = 0, i;
-      for (i = 0; i < pts.length - 1; i++) len += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
-      // a long sweep is drawn with wider steps, so one frame never draws more than a few hundred discs
-      var gap = Math.max(4, len / 260);
-      for (i = 0; i < pts.length - 1; i++) {
+      if (pts.length < 2) {
+        if (pts.length) { raf = requestAnimationFrame(draw); return; }
+        cv.style.display = 'none'; if (!idle) idle = setTimeout(free, 6000); return;
+      }
+      cx.lineCap = 'round'; cx.lineJoin = 'round';
+      var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, len = 0, i, last = pts.length - 2, px = 0, py = 0, has = false;
+      for (i = 0; i <= last; i++) len += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+      // a long sweep is drawn with wider steps, so one frame never draws more than a few hundred pieces
+      var gap = Math.max(3, len / 260);
+      for (i = 0; i <= last; i++) {
         var a = pts[i], b = pts[i + 1];
         var n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / gap));
-        for (var j = 0; j < n; j++) {
+        for (var j = 0; j <= (i === last ? n : n - 1); j++) {
           var f = j / n, x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f;
           var k = 1 - (now - (a.t + (b.t - a.t) * f)) / LIFE;
-          if (k <= 0) continue;
+          if (k <= 0) { has = false; continue; }
           if (k > 1) k = 1;
-          var r = (1.5 + 9.5 * k * k) * u;
-          cx.fillStyle = ramp[Math.round(k * STEPS)];
-          cx.beginPath(); cx.arc(x, y, r, 0, 6.2832); cx.fill();
-          if (x - r < x0) x0 = x - r; if (y - r < y0) y0 = y - r; if (x + r > x1) x1 = x + r; if (y + r > y1) y1 = y + r;
+          if (has) {
+            var r = (0.8 + 7.6 * Math.pow(k, 1.3)) * u;
+            cx.strokeStyle = ramps[(f > 0.5 ? b : a).d ? 1 : 0][Math.round(k * STEPS)];
+            cx.lineWidth = r * 2;
+            cx.beginPath(); cx.moveTo(px, py); cx.lineTo(x, y); cx.stroke();
+            if (Math.min(x, px) - r < x0) x0 = Math.min(x, px) - r; if (Math.min(y, py) - r < y0) y0 = Math.min(y, py) - r;
+            if (Math.max(x, px) + r > x1) x1 = Math.max(x, px) + r; if (Math.max(y, py) + r > y1) y1 = Math.max(y, py) + r;
+          }
+          px = x; py = y; has = true;
         }
       }
       if (x1 > x0) box = [Math.floor(x0) - 2, Math.floor(y0) - 2, Math.ceil(x1) + 2, Math.ceil(y1) + 2];
@@ -240,6 +263,7 @@
       var l = pts[pts.length - 1];
       if (l && Math.abs(e.clientX - l.x) + Math.abs(e.clientY - l.y) < 2) return;
       if (!cv) {
+        if (!styled()) return;
         cv = document.createElement('canvas');
         cx = cv.getContext && cv.getContext('2d');
         if (!cx) { cv = null; return; }
@@ -251,7 +275,8 @@
         cv.width = window.innerWidth; cv.height = window.innerHeight; box = null;
         u = parseFloat(getComputedStyle(html).fontSize) / 16 || 1;
       }
-      pts.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+      var tg = e.target;
+      pts.push({ x: e.clientX, y: e.clientY, t: performance.now(), d: !!(tg && typeof tg.closest === 'function' && tg.closest(DARK)) });
       if (pts.length > 120) pts.shift();
       cv.style.display = 'block';
       if (!raf) raf = requestAnimationFrame(draw);

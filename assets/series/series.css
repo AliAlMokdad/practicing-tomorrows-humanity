@@ -116,7 +116,6 @@ p{text-wrap:pretty}
 .night video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .night::after{content:"";position:absolute;inset:0;background:linear-gradient(#000,rgb(0 0 0 / 0) 34%),linear-gradient(rgb(26 22 20 / 0) 68%,#1A1614)}
 .eps h2{font-size:var(--step-3);letter-spacing:-0.025em}
-.eps-head p{margin:0.5rem 0 0;font-family:var(--serif);font-style:italic;font-size:var(--step-1);line-height:1.35}
 .run{--d:clamp(5.5rem,8.2vw,7.375rem);--gap:var(--s1);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,15rem);gap:var(--s3);align-items:start;margin-top:var(--s2)}
 .seq{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gap);position:relative}
 .seq::before{content:"";position:absolute;top:calc(var(--d) / 2);left:calc((100% - 5 * var(--gap)) / 12);right:calc(-1 * var(--s3));border-top:1px solid var(--paper)}
@@ -282,7 +281,7 @@ p{text-wrap:pretty}
 @media (hover:hover) and (pointer:fine){
   html,a,button,label,video,.player{cursor:url(/practicing-tomorrows-humanity/assets/series/pointer-32.png) 6 3,auto!important;cursor:-webkit-image-set(url(/practicing-tomorrows-humanity/assets/series/pointer-32.png) 1x,url(/practicing-tomorrows-humanity/assets/series/pointer-64.png) 2x) 6 3,auto!important;cursor:image-set(url(/practicing-tomorrows-humanity/assets/series/pointer-32.png) 1x,url(/practicing-tomorrows-humanity/assets/series/pointer-64.png) 2x) 6 3,auto!important}
 }
-.tail{position:fixed;left:0;top:0;z-index:60;pointer-events:none;display:none;max-width:none}
+.tail{position:fixed;left:0;top:0;z-index:60;pointer-events:none;display:none;max-width:none;opacity:0.17}
 
 /* footer */
 .foot{background:var(--ink);color:var(--paper);padding:var(--s2) 0}
