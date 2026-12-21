@@ -196,11 +196,11 @@
   var tailStop = null;
   (function () {
     if (!fine.matches) return;
-    var cv = null, cx = null, pts = [], raf = 0, box = null, idle = 0, LIFE = 520, STEPS = 24, u = 1;
+    var cv = null, cx = null, pts = [], raf = 0, box = null, idle = 0, LIFE = 300, STEPS = 24, u = 1;
     var cols = [[44, 91, 170], [184, 58, 42], [232, 184, 44]], ramp = [];
     for (var q = 0; q <= STEPS; q++) {
       var kq = q / STEPS, mq = kq < 0.5 ? kq * 2 : (kq - 0.5) * 2, c0 = cols[kq < 0.5 ? 0 : 1], c1 = cols[kq < 0.5 ? 1 : 2];
-      ramp.push('rgba(' + Math.round(c0[0] + (c1[0] - c0[0]) * mq) + ',' + Math.round(c0[1] + (c1[1] - c0[1]) * mq) + ',' + Math.round(c0[2] + (c1[2] - c0[2]) * mq) + ',' + (0.085 * kq).toFixed(3) + ')');
+      ramp.push('rgba(' + Math.round(c0[0] + (c1[0] - c0[0]) * mq) + ',' + Math.round(c0[1] + (c1[1] - c0[1]) * mq) + ',' + Math.round(c0[2] + (c1[2] - c0[2]) * mq) + ',' + (0.045 * kq).toFixed(3) + ')');
     }
     function free() { idle = 0; if (cv && !raf) { cv.width = 0; cv.height = 0; } }
     function draw(now) {
