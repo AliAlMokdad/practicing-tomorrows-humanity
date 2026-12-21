@@ -93,7 +93,7 @@
   var film = document.getElementById('film-video');
   var still = reduce.matches, covered = false, filmOn = false, inView = true, waiting = false;
   var nudges = ['pointerdown', 'touchend', 'keydown', 'click'];
-  var fill = null, fillWant = false, fillBlocked = false, FILL = '/practicing-tomorrows-humanity/assets/series/broll-word.mp4?v=3', FILLP = '/practicing-tomorrows-humanity/assets/series/broll-word.jpg?v=1';
+  var fill = null, fillWant = false, fillBlocked = false, FILL = '/practicing-tomorrows-humanity/assets/series/broll-word.mp4?v=4', FILLP = '/practicing-tomorrows-humanity/assets/series/broll-word.jpg?v=2';
 
   /* each clip comes in two crops; a turned phone gets the other one and keeps its place */
   function pick(v) {
@@ -126,7 +126,7 @@
     new IntersectionObserver(function (es) { nightIn = es[es.length - 1].isIntersecting; nightSync(); }, { rootMargin: '4% 0px' }).observe(night.parentNode);
   }
 
-  /* the camp inside the word */
+  /* the footage inside the word */
   function fillSync() {
     if (!fill) return;
     if (fillWant && on && !still && !filmOn && !document.hidden && !fillBlocked) {
@@ -311,9 +311,9 @@
   })();
 
   /* the film: the Earth rises into place; the footage rests while the film plays */
-  var fig = null, player = null, rise = null, play = null, cover = '';
+  var fig = null, player = null, rise = null, play = null, cover = '', plain = false;
   function makeRise() {
-    if (rise || !film || !fig || still || !cover || fig.classList.contains('is-playing')) return;
+    if (rise || !film || !fig || plain || still || !cover || fig.classList.contains('is-playing')) return;
     rise = document.createElement('img');
     rise.className = 'rise'; rise.alt = ''; rise.setAttribute('aria-hidden', 'true');
     rise.src = cover;
@@ -340,6 +340,10 @@
     fig = player.parentNode;
     play = fig.querySelector('.play');
     cover = film.getAttribute('poster') || '';
+    plain = fig.classList.contains('plain');
+    // a phone gets the lighter copy, chosen before anything has loaded
+    var small = film.getAttribute('data-small'), net = navigator.connection;
+    if (small && film.paused && !film.currentTime && ((net && net.saveData) || window.matchMedia('(max-width: 700px), (max-height: 480px)').matches)) film.setAttribute('src', small);
     var live = !film.paused && !film.ended;
     if (live) { fig.classList.add('is-playing'); filmOn = true; }
     else { film.removeAttribute('controls'); makeRise(); }
@@ -364,7 +368,7 @@
     film.addEventListener('pause', function () { filmOn = false; sync(); ask(); });
     film.addEventListener('ended', function () {
       filmRest();
-      if (still) { try { film.load(); } catch (err) {} }
+      if (still || plain) { try { film.load(); } catch (err) {} }
     });
     film.addEventListener('error', lost);
     var warm = function (level) {
@@ -599,7 +603,7 @@
     g.bl.forEach(function (b) {
       if (any !== b.o) { b.o = any; b.el.classList.toggle('out', any); }
     });
-    // the montage settles on the camp, paper floods in until the camp lives inside one word, the word lands in the sentence
+    // the montage settles on hands at a market table, paper floods in until they live inside one word, the word lands in the sentence
     var fo = smooth((p - 0.19) / 0.05), fl = smooth((p - 0.29) / 0.1), hold = clamp((p - 0.39) / 0.06);
     var land = smooth((p - 0.45) / 0.2), dark = Math.max(0.24 * fl, smooth((p - 0.47) / 0.15));
     var gone = p >= 0.67;
@@ -770,16 +774,23 @@
     put(rise, '--rise', clamp((r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2)).toFixed(3));
   }
 
-  var queued = false, cinema = document.querySelector('.cinema'), navDark = false;
+  var queued = false, cinema = document.querySelector('.cinema'), navDark = false, level = false;
   function frame() {
     queued = false;
     var dt = on ? dive.getBoundingClientRect().top : 0;
-    var dk = !!(nav && cinema) && cinema.getBoundingClientRect().top <= nav.offsetHeight;
+    var ct = cinema ? cinema.getBoundingClientRect().top : 0, nh = nav ? nav.offsetHeight : 0;
+    var dk = !!(nav && cinema) && ct <= nh;
     var lr = lineOn ? rowsOf().map(function (r) { return r.els[0].getBoundingClientRect().top; }) : null;
     var pr = rise ? player.getBoundingClientRect() : null;
     if (on) paint(progress(dt));
     if (lr) line(lr);
     if (pr) earth(pr);
+    // the horizon over the film straightens as it reaches the header
+    if (cinema) {
+      var arc = still ? 0 : 0.17 * smooth((ct - nh) / (window.innerHeight * 0.8)), flat = arc < 0.0005;
+      if (flat !== level) { level = flat; cinema.classList.toggle('flat', flat); }
+      if (!flat) put(cinema, '--rx', (50 / Math.sqrt(1 - (1 - arc) * (1 - arc))).toFixed(2) + '%');
+    }
     if (dk !== navDark) { navDark = dk; nav.classList.toggle('dark', dk); }
   }
   function ask() { if (!queued) { queued = true; requestAnimationFrame(frame); } }

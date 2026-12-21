@@ -57,6 +57,8 @@ p{text-wrap:pretty}
 .menu[aria-expanded="true"] span:nth-child(2){opacity:0}
 .menu[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 
+@media (min-width:761px){.nav-in>nav{margin-left:auto}}
+
 /* shared pieces */
 .go{display:inline-block;font-weight:700;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--ink);padding:12px 0 3px}
 .go:hover{color:var(--iris);border-color:var(--iris)}
@@ -64,7 +66,7 @@ p{text-wrap:pretty}
 
 /* the window: footage in a circle, held by CHL's three colours */
 .window-wrap{position:relative;aspect-ratio:1;isolation:isolate}
-.window{position:absolute;inset:0;z-index:1;border-radius:50%;overflow:hidden;background:#1a1614 url(/practicing-tomorrows-humanity/assets/series/broll-poster.jpg?v=7) center/cover}
+.window{position:absolute;inset:0;z-index:1;border-radius:50%;overflow:hidden;background:#1a1614 url(/practicing-tomorrows-humanity/assets/series/broll-poster.jpg?v=8) center/cover}
 .window video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:transparent}
 .window video.fill{opacity:0}
 .shape{position:absolute;z-index:0;pointer-events:none;mix-blend-mode:multiply}
@@ -114,7 +116,11 @@ p{text-wrap:pretty}
 .note h2 em{display:block;margin-top:0.16em;font-style:italic;color:var(--iris)}
 
 /* series page: the film, in the dark */
-.cinema{background:#000;color:var(--paper);padding:var(--s2) 0}
+/* its top edge is a horizon: an arc wider than the screen while it rises over the paper, straight once it fills the view */
+.cinema{color:var(--paper)}
+.dive-on .cinema{background:var(--paper)}
+.cinema .wrap{background:#000;padding-top:var(--s2);padding-bottom:var(--s2);clip-path:ellipse(var(--rx,92%) 100% at 50% 100%)}
+.cinema.flat .wrap,html:not(.js) .cinema .wrap{clip-path:none}
 .cinema :focus-visible{outline-color:var(--paper)}
 .film{margin:0}
 .player{position:relative;background:#000;aspect-ratio:16/9}
@@ -128,8 +134,16 @@ p{text-wrap:pretty}
 .play svg{width:28%;height:28%;fill:currentColor;margin-left:6%}
 .film.is-playing .play{visibility:hidden}
 
+/* the announcement's film: on paper, under the text */
+.film.plain{margin:var(--s2) 0 0;max-width:calc((100vh - 5rem) * 16 / 9)}
+.film.plain .player{background:var(--paper);border-radius:clamp(1rem,2vw,1.75rem);box-shadow:0 34px 60px -40px rgb(64 56 148 / 0.6),0 4px 16px -8px rgb(26 22 20 / 0.16)}
+.film.plain .player video{background:var(--paper)}
+.film.plain .player video:fullscreen{background:#000}
+.film.plain .play{top:75%;width:clamp(3.25rem,5.4vw,5.25rem);border:0;color:var(--ink);background:radial-gradient(85% 150% at 50% 135%,rgb(64 56 148 / 0.22),transparent 70%),linear-gradient(180deg,rgb(255 252 244 / 0.9),rgb(250 246 234 / 0.6));-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:inset 0 0 0 1.25px rgb(255 255 255 / 0.9),0 16px 30px -16px rgb(64 56 148 / 0.7),0 3px 8px -3px rgb(26 22 20 / 0.18)}
+.film.plain .player:hover .play,.film.plain .play:focus-visible{background:var(--iris);color:var(--paper)}
+
 /* series page: the episodes */
-.eps{position:relative;isolation:isolate;overflow:hidden;background:#19153C linear-gradient(#19153C 72%,#1A1614);color:var(--paper);padding:var(--s3) 0 calc(var(--s3) * 1.15)}
+.eps{position:relative;isolation:isolate;overflow:hidden;margin-top:-1px;background:#19153C linear-gradient(#19153C 72%,#1A1614);color:var(--paper);padding:var(--s3) 0 calc(var(--s3) * 1.15)}
 .eps :focus-visible{outline-color:var(--paper)}
 .night{position:absolute;inset:0;z-index:-1;background:#19153C url(/practicing-tomorrows-humanity/assets/series/night-16x9.jpg?v=2) center/cover}
 .night video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -169,6 +183,9 @@ p{text-wrap:pretty}
 .pills a{display:inline-flex;align-items:center;gap:0.55rem;min-height:48px;color:var(--paper);text-decoration:none;font-weight:600;transition:color .25s var(--ease)}
 .pills a:hover{color:var(--sunshine);text-decoration:underline}
 .pills svg{width:1.25rem;height:1.25rem;fill:currentColor;flex:none}
+.pills.on-paper{margin-top:var(--s1)}
+.pills.on-paper a{color:var(--ink)}
+.pills.on-paper a:hover{color:var(--iris)}
 
 /* announcement page */
 .post{padding:0}
@@ -180,6 +197,7 @@ p{text-wrap:pretty}
 .ann h1 em{display:block;margin-left:-0.04em;font-style:italic;font-weight:400;color:var(--iris);letter-spacing:-0.03em}
 .standfirst{font-family:var(--serif);font-size:var(--step-1);line-height:1.35;margin:var(--s2) 0 0;max-width:31ch}
 .ann .window-wrap{width:min(92%,27rem);justify-self:end;margin-right:5%}
+.ann .shape.c{z-index:0;right:-3%;bottom:-6%}
 .ann .window{background:#5d4b73 url(/practicing-tomorrows-humanity/assets/series/sd-logo.jpg?v=1) center/cover}
 .js .ann .shape.a{--r:-12deg;animation:breathe-a 11s ease-in-out infinite alternate}
 .js .ann .shape.p{--r:18deg;animation:breathe-p 13s ease-in-out infinite alternate}
@@ -277,7 +295,7 @@ p{text-wrap:pretty}
 .player{overflow:hidden}
 .rise{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transform-origin:50% 62%;scale:1.34;translate:0 calc(var(--rise,0) * 8% - 6%)}
 .film.is-playing .rise{display:none}
-.js .player::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(rgb(0 0 0 / 0),#000 60%);pointer-events:none}
+.js .film:not(.plain) .player::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(rgb(0 0 0 / 0),#000 60%);pointer-events:none}
 .js .film.is-playing .player::after{display:none}
 
 /* the edges of the page: soft shapes in CHL's colours leaning in from the sides */
@@ -291,6 +309,9 @@ p{text-wrap:pretty}
 @keyframes blob-drift{from{translate:0 -4%;rotate:-7deg}to{translate:3% 6%;rotate:9deg}}
 .field .b1{left:-5.2vw;top:34%;width:8.4vw;height:7.2vw;background:rgb(107 108 194 / 0.78);border-radius:45% 55% 40% 60% / 58% 42% 58% 42%}
 .field .b2{left:44%;bottom:-4.6vw;width:7.6vw;height:6.4vw;background:rgb(217 126 23 / 0.82);border-radius:62% 38% 55% 45% / 48% 60% 40% 52%}
+/* without the scroll sequence the statement sits right under the hero: keep this shape clear of its first line */
+html:not(.js) .field .b2{left:28%}
+@media (prefers-reduced-motion:reduce),(max-height:519px){.field .b2{left:28%}}
 .deco{display:none}
 .dive-on .deco{display:block;position:absolute;inset:0;z-index:5;pointer-events:none;opacity:var(--deco,0)}
 .deco .b3{left:-8vw;top:-7vw;width:25vw;height:21vw;background:rgb(250 224 128 / 0.62);border-radius:52% 48% 46% 54% / 47% 55% 45% 53%}
@@ -311,12 +332,11 @@ p{text-wrap:pretty}
 .foot a:hover{color:var(--sunshine)}
 .foot-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s0) var(--s2)}
 .foot-row p{margin:0}
-.foot .brand{color:var(--paper)}
+.foot .brand{color:var(--paper);min-height:2.75rem}
 .foot .brand-mark{background:var(--paper)}
 .foot .brand-mark svg{stroke:var(--ink)}
 
 @media (min-width:901px){
-  .cinema{padding:0}
   .cinema .wrap{max-width:none;padding:0}
   .cinema .player{aspect-ratio:auto;height:min(56.25vw,100svh - 3.575rem - 1px)}
 }
@@ -362,6 +382,7 @@ p{text-wrap:pretty}
   .pills{display:grid;grid-template-columns:max-content max-content;column-gap:var(--s2)}
   .cinema .player{margin:0 calc(-1 * var(--pad))}
   .play{width:64px;top:24%}
+  .film.plain .play{width:52px;top:75%}
   .sign-row img{display:none}
   .about-links{display:grid;gap:0.6rem}
   .about-links{gap:0.75rem}
