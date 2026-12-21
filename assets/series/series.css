@@ -282,7 +282,9 @@ p{text-wrap:pretty}
 @media (hover:hover) and (pointer:fine){
   html,a,button,label,video,.player{cursor:url(/practicing-tomorrows-humanity/assets/series/pointer-32.png) 6 3,auto!important;cursor:-webkit-image-set(url(/practicing-tomorrows-humanity/assets/series/pointer-32.png) 1x,url(/practicing-tomorrows-humanity/assets/series/pointer-64.png) 2x) 6 3,auto!important;cursor:image-set(url(/practicing-tomorrows-humanity/assets/series/pointer-32.png) 1x,url(/practicing-tomorrows-humanity/assets/series/pointer-64.png) 2x) 6 3,auto!important}
 }
-.tail{position:fixed;left:0;top:0;z-index:60;pointer-events:none;display:none;max-width:none;opacity:0.22}
+.tail{position:fixed;left:0;top:0;z-index:60;pointer-events:none;display:none;max-width:none;opacity:0.12;filter:blur(2.5px)}
+.chl-click{position:fixed;z-index:60;pointer-events:none;max-width:none;opacity:0;color:#403894}
+.chl-click.on-dark{color:#f6ecd2}
 
 /* footer */
 .foot{background:var(--ink);color:var(--paper);padding:var(--s2) 0}
