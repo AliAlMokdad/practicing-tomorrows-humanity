@@ -305,8 +305,8 @@
       var gone = false, out = function () { if (gone) return; gone = true; live--; s.remove(); var q = outs.indexOf(out); if (q > -1) outs.splice(q, 1); };
       outs.push(out);
       ring.animate([{ strokeDashoffset: 440 }, { strokeDashoffset: 0 }], { duration: 560, easing: 'cubic-bezier(.3,.6,.2,1)', fill: 'forwards' });
-      var a = s.animate([{ opacity: 0.5, transform: 'scale(.94)' }, { opacity: 0.5, transform: 'scale(1)', offset: 0.55 }, { opacity: 0, transform: 'scale(1.05)' }], { duration: 1100, easing: 'ease-out' });
-      a.onfinish = out; a.oncancel = out; setTimeout(out, 1700);
+      var a = s.animate([{ opacity: 0.8, transform: 'scale(.94)' }, { opacity: 0.8, transform: 'scale(1)', offset: 0.55 }, { opacity: 0, transform: 'scale(1.06)' }], { duration: 1300, easing: 'ease-out' });
+      a.onfinish = out; a.oncancel = out; setTimeout(out, 1900);
     }, { passive: true });
   })();
 
