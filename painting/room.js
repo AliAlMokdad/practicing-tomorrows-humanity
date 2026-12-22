@@ -54,8 +54,8 @@ void main(){
   /* the frame and the painting */
   vec2 far = at(P, ${HB}), lo = min(P, far), up = max(P, far), a0 = RF.xy - RF.zw * .5, a1 = RF.xy + RF.zw * .5;
   if (all(lessThan(lo, a1)) && all(greaterThan(up, a0))){
-    float h = ${HB}, st = ${HB} / 36., ph = h; bool hit = false;
-    for (int k = 0; k < 36; k++){ float z = textureLod(hb, uv(at(P, h), RF), 0.).r * ${HB}; if (z >= h){ hit = true; break; } ph = h; h -= st; }
+    float h = ${HB}, st = ${HB} / ${small ? '18.' : '36.'}, ph = h; bool hit = false;
+    for (int k = 0; k < ${small ? 18 : 36}; k++){ float z = textureLod(hb, uv(at(P, h), RF), 0.).r * ${HB}; if (z >= h){ hit = true; break; } ph = h; h -= st; }
     if (hit){ float x = h, y = ph; for (int k = 0; k < 6; k++){ float m = (x + y) * .5; if (textureLod(hb, uv(at(P, m), RF), 0.).r * ${HB} >= m) x = m; else y = m; } h = (x + y) * .5; } else h = 0.;
     vec2 q = at(P, h), uc = uv(seen(q, h, vec2(0.)), RF); vec3 v = mixViews(views, RF, q, h).rgb;
     v += (textureLod(hi, uc, lv(textureSize(hi, 0).x, RF.z)).rgb - textureLod(views, vec3(uc, 7.), lv(textureSize(views, 0).x, RF.z)).rgb);                                        // the finest grain comes from the sharpest picture
@@ -77,7 +77,7 @@ void main(){
   vec2 l1 = at(P, .22), m0 = min(P, l1), m1 = max(P, l1); a0 = RL.xy - RL.zw * .5; a1 = RL.xy + RL.zw * .5;
   if (all(lessThan(m0, a1)) && all(greaterThan(m1, a0))){
     float h = .215, ph = h, f; bool hit = false;
-    for (int k = 0; k < 44; k++){ vec4 z = textureLod(hl, uv(seen(at(P, h), h, vec2(0.)), RL), 0.); f = h - z.r * ${HL}; if (z.g > .5 && f <= 0. && f > -.016){ hit = true; break; } ph = h; h -= .0047; }
+    for (int k = 0; k < ${small ? 30 : 44}; k++){ vec4 z = textureLod(hl, uv(seen(at(P, h), h, vec2(0.)), RL), 0.); f = h - z.r * ${HL}; if (z.g > .5 && f <= 0. && f > -.019){ hit = true; break; } ph = h; h -= ${small ? '.0069' : '.0047'}; }
     if (hit){ float x = h, y = ph; for (int k = 0; k < 5; k++){ float m = (x + y) * .5; if (textureLod(hl, uv(seen(at(P, m), m, vec2(0.)), RL), 0.).r * ${HL} >= m) x = m; else y = m; } h = (x + y) * .5;
       vec2 q = at(P, h), uc = uv(seen(q, h, vec2(0.)), RL); vec4 v = mixViews(lamps, RL, q, h), hh = textureLod(lampHi, uc, lv(textureSize(lampHi, 0).x, RL.z)); v += hh - textureLod(lamps, vec3(uc, 7.), lv(textureSize(lamps, 0).x, RL.z)); v = clamp(v, 0., 1.); v *= smoothstep(.02, .10, v.a);
       vec3 r = min((textureLod(lampOff, uc, 1.).rgb + .004) / (textureLod(lampHi, uc, 1.).rgb + .004), 1.); c = c * (1. - v.a) + lit(v.rgb, v.rgb * r); } }
@@ -145,20 +145,25 @@ function draw(t) {
   if (!calm.matches && lum > .02) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(dust); gl.bindVertexArray(dv); gl.bindBuffer(gl.ARRAY_BUFFER, dbuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, DB); gl.uniform3fv(U(dust, 'E'), E); gl.uniform4fv(U(dust, 'W'), W); gl.uniform1f(U(dust, 'px'), cv.width / W[2]); gl.uniform1f(U(dust, 'L'), lum * air); gl.drawArrays(gl.POINTS, 0, ND); }
   here = { E, W };
 }
-let pupil = 1, here = { E: [0, 0, FAR], W: [0, 0, 1, 1] }, last = 0, slow = 0, fast = 0;
+let pupil = 1, here = { E: [0, 0, FAR], W: [0, 0, 1, 1] }, last = 0;
+let fixed = false, was = null, took = [];
+function pace(a, t) {      // slow phone or computer: fewer dots, but only while that really makes it faster (some phones simply run at 30 pictures a second)
+  took = []; if (was && a > was.a * .92) { scale = was.scale; fixed = true; } else if (a > .024 && scale > .5) { was = { a, scale }; scale = Math.max(.5, scale * Math.max(.65, Math.sqrt(.017 / a))); } else return;
+  size(); draw(t);      // changing the size clears the picture, so draw at once
+}
 function tick(ms) {
-  requestAnimationFrame(tick); if (!start || document.hidden) { last = ms; return; } if (gl.isContextLost()) { plain(); start = 0; return; } const t = (ms - start) / 1000, raw = (ms - last) / 1000, dt = Math.min(.05, raw); last = ms;
+  requestAnimationFrame(tick); if (!start || document.hidden) { last = ms; return; } if (gl.isContextLost()) { plain(); start = 0; return; } const t = (ms - start) / 1000, raw = (ms - last) / 1000, dt = Math.min(.2, raw); last = ms;
   if (tale) follow(raw); glint(t, dt);
   const f = c => 1 - Math.exp(-dt / c), quick = calm.matches; const old = [head.x, head.z, me.z, bulb, air].join();
   head.x += (p.x - head.x) * (quick ? 1 : f(.26)); head.z += (-p.y - head.z) * (quick ? 1 : f(.30));
-  if (tale && !tale.out) { me.v = quick ? 0 : (tale.z - me.z) / Math.max(dt, .001) * .6; me.z = go.z = tale.z; steps += Math.min(1, Math.abs(me.v) * 2.2) * dt * 9.5; } else if (quick) { me.z = go.z; me.v = 0; } else { const k = 9, a = (go.z - me.z) * k - me.v * 2 * Math.sqrt(k); me.v += a * dt; me.z += me.v * dt; steps += Math.min(1, Math.abs(me.v) * 2.2) * dt * 9.5; }
+  if (tale && !tale.out) { me.v = quick ? 0 : (tale.z - me.z) / Math.max(dt, .001) * .6; me.z = go.z = tale.z; steps += Math.min(1, Math.abs(me.v) * 2.2) * dt * 9.5; } else if (quick) { me.z = go.z; me.v = 0; } else { const k = 9, n = Math.ceil(dt / .02), q = dt / n; for (let i = 0; i < n; i++) { me.v += ((go.z - me.z) * k - me.v * 2 * Math.sqrt(k)) * q; me.z += me.v * q; } steps += Math.min(1, Math.abs(me.v) * 2.2) * dt * 9.5; }
   for (const i of [0, 1]) me.f[i] += (go.f[i] - me.f[i]) * (quick ? 1 : f(.34));
   { const c = here.W, dark = Math.max(0, Math.abs(c[0]) - .30) * 3.2 + Math.max(0, -.23 - c[1]) * 7.5 + Math.max(0, c[1] - .27) * 2 + (want ? 0 : .30); pupil += (1 + Math.min(.55, dark) * ease(me.z * 1.3) - pupil) * (quick ? 1 : f(.8)); }
   air += (1 - air) * (quick ? 1 : f(.9)); if (!seenAll && t > (quick ? 0 : 1.5)) { seenAll = true; want = 1; }
   bulb += (want - bulb) * (quick ? 1 : f(want ? .34 : .13)); if (Math.abs(want - bulb) < .0015) bulb = want;
   if (quick) { if (dirty || old !== [head.x, head.z, me.z, bulb, air].join()) { draw(0); dirty = false; } return; }
   drift(t, dt); draw(t);
-  if (raw > .024) slow++; else if (raw < .018) fast++; if (slow + fast > 90) { if (slow > 55 && scale > .5) { scale *= .82; size(); draw(t); } slow = fast = 0; }                    // keep it smooth on slower machines
+  if (raw < .4 && window.roomReady === 3 && !fixed) { took.push(raw); if (took.length > 11) { const a = [...took].sort((x, y) => x - y)[took.length >> 1]; if (a > .045 || took.length > 45) pace(a, t); } }      // the middle value, so one hiccup does not count
 }
 
 /* ---------- the story behind the name plate ----------
@@ -201,7 +206,7 @@ async function tell() {
 }
 function leave() { const y = tale; if (!y || y.out) return; y.out = .001; y.b0 = y.b; go.z = 0; go.f = [0, WALL[1]]; me.f = [0, WALL[1]]; y.wait = false; hush(.8); done(); }
 const fetchStory = () => ready ??= (async () => {
-  const S = 'img/', [a, b, u, p, r, m] = await Promise.all([...['time-a.webp', 'time-b.webp', 'under.webp', 'paper.webp', 'relief.webp'].map(f => pic(f, S)), fetch('story.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)]);
+  const S = 'img/', [a, b, u, p, r, m] = await Promise.all([...['time-a.webp', 'time-b.webp', 'under.webp', 'paper.webp', 'relief.webp'].map(f => pic(f, S)), fetch(hand ? 'story-phone.mp3' : 'story.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null)]);
   put('timeA', a, false); sharp('timeA'); put('timeB', b, false); sharp('timeB'); put('under', u); put('paper', p); put('relief', r); pictured = true; if (!m) return [null];
   const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new O(2, 1, 48000); return [await new Promise((y, n) => { const q = o.decodeAudioData(m, y, n); q?.catch?.(n); }).catch(() => null)];
 })().catch(e => { ready = null; throw e; });
@@ -217,19 +222,20 @@ const lampAt = q => { const s = .19 * (1 + .187 / (here.E[2] - .187)), ox = (0 -
 const reach = q => { const a = Math.max(.06, .53 - W0[0] * NEAR / FAR / 2), lo = -.47 + W0[1] * NEAR / FAR / 2; return [Math.max(-a, Math.min(a, q[0])), Math.max(Math.min(lo, 0), Math.min(.37, q[1]))]; };      // as close as you can walk without the wall losing its grain
 const walk = (z, q) => { if (tale) { leave(); return; } const was = go.z; go.z = Math.max(zMin, Math.min(1, z)); if (q && was < .12) { go.f = reach(q); if (me.z < .1) me.f = [...go.f]; } document.documentElement.classList.toggle('near', go.z > .5); dirty = true; };
 const lamp = document.getElementById('lamp'), flip = () => { want = want ? 0 : 1; seenAll = true; lamp.setAttribute('aria-pressed', want === 1); dirty = true; };
-const touches = new Map(); let moved = 0, pinch = 0, dragFrom = null;
+const touches = new Map(); let moved = 0, pinch = 0, down = { x: 0, y: 0 }, finger = false;
 const look = (x, y) => { p.x = Math.max(-1, Math.min(1, x)); p.y = Math.max(-1, Math.min(1, y)); };
 cv.addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse') { look(e.clientX / w * 2 - 1, e.clientY / h * 2 - 1); if (!tale) { const q = where(e), c = document.documentElement.classList, on = plateAt(q); c.toggle('onlamp', lampAt(q)); if (on && !c.contains('onplate') && shine < -3 && !calm.matches) shine = -1.6; c.toggle('onplate', on); } return; }
-  const b = touches.get(e.pointerId); if (!b || tale) return; const n = { x: e.clientX, y: e.clientY }; moved += Math.hypot(n.x - b.x, n.y - b.y); touches.set(e.pointerId, n);
+  const b = touches.get(e.pointerId); if (!b || tale) return; const n = { x: e.clientX, y: e.clientY }; moved = Math.max(moved, Math.hypot(n.x - down.x, n.y - down.y)); touches.set(e.pointerId, n);
   if (touches.size === 2) { const [c, d] = [...touches.values()], g = Math.hypot(c.x - d.x, c.y - d.y); if (pinch) walk(go.z + Math.log(g / pinch) / Math.log(FAR / NEAR), go.z < .12 ? where({ clientX: (c.x + d.x) / 2, clientY: (c.y + d.y) / 2 }) : null); pinch = g; }
-  else if (me.z > .3) { const k = here.W[2] / w; go.f = reach([go.f[0] - (n.x - b.x) * k, go.f[1] + (n.y - b.y) * k]); }
+  else if (moved < 10) return; else if (me.z > .3) { const k = here.W[2] / w; go.f = reach([go.f[0] - (n.x - b.x) * k, go.f[1] + (n.y - b.y) * k]); }
   else look(p.x - (n.x - b.x) / w * 2.2, p.y - (n.y - b.y) / h * 2.2);
 });
-cv.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); cv.setPointerCapture(e.pointerId); if (touches.size === 1) moved = 0; pinch = 0; } });
+cv.addEventListener('pointerdown', e => { finger = e.pointerType !== 'mouse'; if (finger) { if (!touches.size) down = { x: e.clientX, y: e.clientY }; touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); cv.setPointerCapture(e.pointerId); moved = touches.size === 1 ? 0 : 99; pinch = 0; } });
 const up = e => { if (touches.delete(e.pointerId)) { pinch = 0; if (touches.size) moved = 99; } }; cv.addEventListener('pointercancel', up);
 cv.addEventListener('pointerup', up);
-cv.addEventListener('click', e => { if (moved > 9) { moved = 0; return; } if (tale) { if (tale.t > .6) leave(); return; } const q = where(e); if (plateAt(q)) tell(); else if (lampAt(q)) flip(); else walk(go.z > .5 ? 0 : 1, q); });
+cv.addEventListener('click', e => { if (moved > 18) { moved = 0; return; } if (tale) { if (tale.t > .6) leave(); return; } const q = where(e); if (plateAt(q)) tell(); else if (lampAt(q)) flip(); else if (finger) { if (Math.abs(q[0]) < .53 && Math.abs(q[1] + .025) < .45) tell(); }      // on a phone the whole picture starts the story; two fingers walk closer
+  else walk(go.z > .5 ? 0 : 1, q); });
 document.documentElement.addEventListener('pointerleave', () => { if (go.z < .3) look(0, 0); });
 cv.addEventListener('wheel', e => { e.preventDefault(); if (tale) { if (Math.abs(e.deltaY) > 12) leave(); return; } const k = e.deltaMode === 1 ? 18 : 1; walk(go.z - Math.max(-90, Math.min(90, e.deltaY * k)) * (e.ctrlKey ? .006 : .0011), where(e)); }, { passive: false });
 addEventListener('keydown', e => { const k = e.key, s = .34; if (tale && (k === 'Escape' || ((k === 'Enter' || k === ' ') && document.activeElement === cv))) { e.preventDefault(); leave(); return; } if (k === 'ArrowLeft') look(p.x - s, p.y); else if (k === 'ArrowRight') look(p.x + s, p.y); else if (k === 'ArrowUp') look(p.x, p.y - s); else if (k === 'ArrowDown') look(p.x, p.y + s); else if (k === '+' || k === '=') walk(go.z + .34, [0, 0]); else if (k === '-') walk(go.z - .34); else if (k === 'Escape') walk(0); else if ((k === 'Enter' || k === ' ') && document.activeElement === cv) walk(go.z > .5 ? 0 : 1, [0, 0]); else return; if (k !== 'Escape') e.preventDefault(); });
