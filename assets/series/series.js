@@ -201,7 +201,7 @@
     if (!fine.matches) return;
     var cv = null, cx = null, pts = [], raf = 0, box = null, idle = 0, LIFE = 300, STEPS = 48, u = 1, outs = [];
     var DARK = '.eps, .cinema, .foot, .nav.dark';
-    // tip (0) to head (1). Paper: cream, tangerine, CHL purple, burgundy. Night: dusk, CHL lilac, tangerine, cream.
+    // tip (0) to head (1). Paper: cream, tangerine, CHL purple, burgundy. Night: dusk, CHL sky, tangerine, cream.
     function rampOf(stops) {
       var out = [];
       for (var q = 0; q <= STEPS; q++) {
@@ -215,7 +215,7 @@
     }
     var ramps = [
       rampOf([[0, [246, 232, 196]], [0.14, [246, 232, 196]], [0.36, [252, 84, 56]], [0.62, [64, 56, 148]], [0.86, [115, 3, 69]], [1, [115, 3, 69]]]),
-      rampOf([[0, [40, 32, 84]], [0.14, [40, 32, 84]], [0.36, [107, 108, 194]], [0.62, [252, 84, 56]], [0.86, [246, 236, 210]], [1, [246, 236, 210]]])
+      rampOf([[0, [40, 32, 84]], [0.14, [40, 32, 84]], [0.36, [184, 222, 250]], [0.62, [252, 84, 56]], [0.86, [246, 236, 210]], [1, [246, 236, 210]]])
     ];
     function free() { idle = 0; if (cv && !raf) { cv.width = 0; cv.height = 0; } }
     function draw(now) {
