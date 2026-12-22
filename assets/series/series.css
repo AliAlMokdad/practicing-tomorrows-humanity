@@ -336,6 +336,7 @@ html:not(.js) .field .b2{left:28%}
 .foot a:hover{color:var(--sunshine)}
 .foot-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s0) var(--s2)}
 .foot-row p{margin:0}
+.foot-credits{margin:var(--s0) 0 0;max-width:none;font-size:.9375rem;line-height:1.6;text-wrap:pretty}
 .foot .brand{color:var(--paper);min-height:2.75rem}
 .foot .brand-mark{background:var(--paper)}
 .foot .brand-mark svg{stroke:var(--ink)}
